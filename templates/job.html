@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}AutoML Researcher | Job {{ job.job_id[:8] }}{% endblock %}
+{% block content %}
+<section class="card job-header reveal rise">
+  <div>
+    <p class="eyebrow">Run status</p>
+    <h2>{{ job.status|title }}</h2>
+    <p class="lede">Job ID: {{ job.job_id }}</p>
+  </div>
+  {% if job.status in ['pending', 'running'] %}
+    <div class="status-pill active">Live</div>
+  {% elif job.status == 'success' %}
+    <div class="status-pill success">Complete</div>
+  {% else %}
+    <div class="status-pill error">Failed</div>
+  {% endif %}
+</section>
+
+{% if job.status in ['pending', 'running'] %}
+  <section class="card run-live reveal rise" style="--delay: 0.06s">
+    <p class="lede">The AutoML loop is active. This page auto-refreshes every few seconds.</p>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-bar"></div>
+    </div>
+    <div class="loader-row">
+      <div class="loader"></div>
+      <span>Analyzing data, tuning models, and ranking experiments...</span>
+    </div>
+  </section>
+  <meta http-equiv="refresh" content="4" />
+{% elif job.status == 'error' %}
+  <section class="card error-card reveal rise" style="--delay: 0.06s">
+    <h3>Run failed</h3>
+    <pre>{{ job.error }}</pre>
+  </section>
+{% else %}
+  {% set result = job.result %}
+  <section class="card summary-grid reveal rise" style="--delay: 0.06s">
+    <div class="mini-kpi">
+      <p class="eyebrow">Best model</p>
+      <h3>{{ result.best_model.model_name }}</h3>
+      <p>{{ result.best_model.metrics }}</p>
+    </div>
+    <div class="mini-kpi">
+      <p class="eyebrow">Task type</p>
+      <h3>{{ result.task_type }}</h3>
+      <p>Target: {{ result.target_column }}</p>
+    </div>
+    <div class="mini-kpi">
+      <p class="eyebrow">Iterations</p>
+      <h3>{{ result.iteration_history|length }}</h3>
+      <p>Optimization rounds completed</p>
+    </div>
+  </section>
+
+  <section class="card reveal rise" style="--delay: 0.12s">
+    <div class="section-title">
+      <h3>Leaderboard</h3>
+      <span>Sorted by ranking score</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Metrics</th>
+            <th>Artifact</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in result.leaderboard %}
+            <tr>
+              <td>{{ row.model_name }}</td>
+              <td>
+                <pre>{{ row.metrics | tojson(indent=2) }}</pre>
+              </td>
+              <td>{{ row.artifact_path }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card reveal rise" style="--delay: 0.18s">
+    <div class="section-title">
+      <h3>Iteration history</h3>
+      <span>Optimizer decisions and model choices</span>
+    </div>
+    <div class="history-list">
+      {% for step in result.iteration_history %}
+        <article class="history-item">
+          <div>
+            <p class="eyebrow">Iteration {{ step.iteration }}</p>
+            <h4>{{ step.best_model }}</h4>
+            <p>{{ step.optimizer_decision.action }} · {{ step.optimizer_decision.reason }}</p>
+          </div>
+          <pre>{{ step.best_metrics | tojson(indent=2) }}</pre>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card explanation-card reveal rise" style="--delay: 0.24s">
+    <div class="section-title">
+      <h3>Final optimizer explanation</h3>
+      <span>AutoML optimization summary and recommendations</span>
+    </div>
+
+    <div class="explanation-content">
+      {% if result.optimizer_final_explanation %}
+        <pre class="explanation-pre">{{ result.optimizer_final_explanation }}</pre>
+      {% else %}
+        <p><em>No explanation available</em></p>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+<a class="chip back-link" href="{{ url_for('index') }}">Start another run</a>
+{% endblock %}

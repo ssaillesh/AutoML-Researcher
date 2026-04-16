@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}AutoML Researcher | Launch{% endblock %}
+{% block content %}
+<section class="hero card reveal rise">
+  <div class="hero-copy">
+    <p class="eyebrow">Nemotron-guided research loop</p>
+    <h2>Build better tabular models faster, without losing control of the process.</h2>
+    <p class="lede">
+      Start from a local dataset, choose your target, and launch a multi-agent run that profiles data,
+      tests model families, tunes hyperparameters, and stops when convergence is reached.
+    </p>
+    <div class="hero-tags">
+      <span>Local first</span>
+      <span>Traceable decisions</span>
+      <span>Background execution</span>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat reveal pop" style="--delay: 0.04s">
+      <span>Agents</span>
+      <strong>6</strong>
+      <small>Data, model, train, eval, optimizer, ensemble</small>
+    </div>
+    <div class="stat reveal pop" style="--delay: 0.1s">
+      <span>Reasoning</span>
+      <strong>Nemotron-3</strong>
+      <small>Deterministic fallback if unavailable</small>
+    </div>
+    <div class="stat reveal pop" style="--delay: 0.16s">
+      <span>Tracking</span>
+      <strong>MLflow</strong>
+      <small>Artifacts and metrics per iteration</small>
+    </div>
+  </div>
+</section>
+
+<section class="launch-grid">
+  <section class="card form-card reveal rise" style="--delay: 0.08s">
+    <div class="section-title">
+      <h3>Launch a run</h3>
+      <span>Provide a dataset and target to begin</span>
+    </div>
+    <form action="{{ url_for('create_job') }}" method="post" enctype="multipart/form-data" class="form-grid">
+      <label>
+        <span>Upload dataset</span>
+        <input type="file" name="dataset_file" accept=".csv,.parquet,.pq" />
+      </label>
+
+      <label>
+        <span>Or use a bundled dataset</span>
+        <select name="dataset_path">
+          <option value="">Select a local dataset</option>
+          {% for dataset in datasets %}
+            <option value="{{ dataset.value }}">{{ dataset.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        <span>Target column</span>
+        <input type="text" name="target_column" placeholder="target" value="{{ default_target }}" />
+      </label>
+
+      <label>
+        <span>Max iterations</span>
+        <input type="number" name="max_iterations" min="1" max="25" value="{{ default_iterations }}" />
+      </label>
+
+      <label class="checkbox-label">
+        <input type="checkbox" name="quick_mode" value="1" />
+        <span>Quick mode: run a smaller search for fast validation</span>
+      </label>
+
+      <button type="submit" class="primary-btn">Launch AutoML run</button>
+    </form>
+  </section>
+
+  <section class="card info-rail reveal rise" style="--delay: 0.14s">
+    <div class="section-title">
+      <h3>How it works</h3>
+      <span>Simple flow, visible results</span>
+    </div>
+    <ol class="step-list">
+      <li><strong>Profile</strong> your dataset and infer task type.</li>
+      <li><strong>Propose</strong> candidate model families for this data.</li>
+      <li><strong>Tune</strong> and evaluate with Optuna-driven search.</li>
+      <li><strong>Compare</strong> leaderboard and optimizer reasoning.</li>
+      <li><strong>Converge</strong> when progress stalls or limit is reached.</li>
+    </ol>
+    <p class="tip">
+      Tip: For a first run, choose <strong>iris.csv</strong> and keep quick mode on.
+    </p>
+  </section>
+</section>
+
+<section class="card info-grid reveal rise" style="--delay: 0.2s">
+  <article>
+    <h3>What happens next</h3>
+    <p>After submission, the run executes in the background and you get a live job page with status, leaderboard, and per-iteration decisions.</p>
+  </article>
+  <article>
+    <h3>Why this is useful</h3>
+    <p>You keep full visibility into model choices, scoring, and optimizer reasoning instead of a black-box single output.</p>
+  </article>
+</section>
+{% endblock %}

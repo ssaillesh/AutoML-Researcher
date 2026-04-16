@@ -1,0 +1,16 @@
+.env
+.env.local
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+
+# Local outputs and generated artifacts
+experiments/artifacts/
+experiments/uploads/
+experiments/data_profile.html
+experiments/mlruns/
+knowledge/model_performance.json
